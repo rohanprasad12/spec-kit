@@ -64,35 +64,123 @@ Given that feature description, do this:
 
 3. Load `templates/spec-template.md` to understand required sections.
 
-4. Follow this execution flow:
+4. **Question Taxonomy and Generation**: Generate 5-10 prioritized questions covering all mandatory spec sections:
+   
+   - **Functional scope & user goals** (maps to User Scenarios section)
+     - What are the primary user journeys?
+     - Who are the actors/users involved?
+     - What are the core user objectives?
+   
+   - **User roles and personas** (if applicable)
+     - Are there different user types?
+     - What permissions or capabilities differ?
+   
+   - **Core entities and data model** (maps to Key Entities section)
+     - What data or entities are involved? Are there any?
+     - What are the key attributes and relationships?
+     - What data lifecycle is needed?
+   
+   - **Success criteria and measurable outcomes** (maps to Success Criteria section)
+     - What measurable outcomes define success?
+     - What performance targets?
+     - What user satisfaction metrics?
+   
+   - **Edge cases and failure scenarios** (maps to Edge Cases section)
+     - What are the boundary conditions?
+     - What error/failure modes should be handled?
+   
+   - **Non-functional requirements** (if applicable)
+     - Performance/scale targets?
+     - Security/privacy requirements?
+     - Reliability/availability expectations?
+   
+   - **Integration dependencies** (if applicable)
+     - External services or APIs?
+     - Data import/export requirements?
+   
+   - **Constraints and assumptions** (if applicable)
+     - Technical constraints?
+     - Business rules or compliance needs?
+   
+   **Priority order**: scope definition → user value → data model → quality attributes → edge cases
+   
+   **Generate exactly 5-10 questions** that comprehensively cover these areas. Adapt question mix based on feature complexity (simple features may need fewer questions, complex features may need all 10).
 
-    1. Parse user description from Input
-       If empty: ERROR "No feature description provided"
-    2. Extract key concepts from description
-       Identify: actors, actions, data, constraints
-    3. For unclear aspects:
-       - Make informed guesses based on context and industry standards
-       - Only mark with [NEEDS CLARIFICATION: specific question] if:
-         - The choice significantly impacts feature scope or user experience
-         - Multiple reasonable interpretations exist with different implications
-         - No reasonable default exists
-       - **LIMIT: Maximum 3 [NEEDS CLARIFICATION] markers total**
-       - Prioritize clarifications by impact: scope > security/privacy > user experience > technical details
-    4. Fill User Scenarios & Testing section
-       If no clear user flow: ERROR "Cannot determine user scenarios"
-    5. Generate Functional Requirements
-       Each requirement must be testable
-       Use reasonable defaults for unspecified details (document assumptions in Assumptions section)
-    6. Define Success Criteria
-       Create measurable, technology-agnostic outcomes
-       Include both quantitative metrics (time, performance, volume) and qualitative measures (user satisfaction, task completion)
-       Each criterion must be verifiable without implementation details
-    7. Identify Key Entities (if data involved)
-    8. Return: SUCCESS (spec ready for planning)
+5. **Interactive Questioning Loop**: Ask questions sequentially to gather all necessary information:
+   
+   - Present ONE question at a time (never reveal future questions)
+   - For each question:
+     
+     a. **Analyze options**: Review all possible answers and determine the **best option** based on:
+        - Best practices for the project type
+        - Common patterns in similar implementations
+        - Risk reduction (security, performance, maintainability)
+        - Alignment with any explicit project goals or constraints visible in the feature description
+     
+     b. **Present the question**:
+        
+        - **For multiple-choice questions**:
+        
+          ```markdown
+          ## Question [N]: [Topic]
+          
+          **Context**: [Why this matters for building a complete spec]
+          
+          **Recommended:** Option [X] - [1-2 sentence reasoning]
+          
+          | Option | Description |
+          |--------|-------------|
+          | A | [Option A description] |
+          | B | [Option B description] |
+          | C | [Option C description] |
+          | D | [Option D description] (add more as needed, up to 5 options) |
+          
+          You can reply with the option letter (e.g., "A"), accept the recommendation by saying "yes" or "recommended", or provide your own short answer (<=5 words).
+          ```
+        
+        - **For short-answer questions**:
+        
+          ```markdown
+          ## Question [N]: [Topic]
+          
+          **Context**: [Why this matters for building a complete spec]
+          
+          **Suggested:** [your proposed answer] - [1-2 sentence reasoning]
+          
+          Format: Short answer (<=5 words). You can accept the suggestion by saying "yes" or "suggested", or provide your own answer.
+          ```
+     
+     c. **Process user response**:
+        - If user replies "yes", "recommended", or "suggested": use your stated recommendation/suggestion as the answer
+        - If user provides their own answer: validate it (ensure it fits the format/constraints)
+        - If answer is ambiguous: ask for quick disambiguation (stay on same question, don't advance)
+        - Record the final answer in working memory
+        - Proceed to next question
+   
+   - **Ask ALL 5-10 questions** before proceeding to spec generation (ensure comprehensive coverage)
+   - Never show future questions in advance or skip questions
 
-5. Write the specification to SPEC_FILE using the template structure, replacing placeholders with concrete details derived from the feature description (arguments) while preserving section order and headings.
+6. **Spec Generation from Collected Answers**: After ALL questions are answered, build the specification:
+   
+   a. Load answers from the questioning session
+   
+   b. Build spec sections in template order using collected answers:
+      
+      - **User Scenarios & Testing**: Build user stories and acceptance scenarios from functional scope and user goal answers
+      - **Requirements**: Generate functional requirements (FR-001, FR-002, etc.) from all relevant answers
+      - **Key Entities**: Define entities and relationships from data model answers
+      - **Success Criteria**: Create measurable outcomes from success criteria answers (must be technology-agnostic and measurable)
+      - **Edge Cases**: List edge cases and failure scenarios from edge case answers
+   
+   c. Each section must be concrete and testable - NO [NEEDS CLARIFICATION] markers allowed
+   
+   d. Document assumptions in answers where reasonable defaults were suggested by AI recommendations
+   
+   e. Use the standard spec template structure, replacing all placeholders with concrete details from answers
 
-6. **Specification Quality Validation**: After writing the initial spec, validate it against quality criteria:
+7. Write the complete specification to SPEC_FILE using the template structure and collected answers, preserving section order and headings.
+
+8. **Specification Quality Validation**: After writing the spec, validate it against quality criteria:
 
    a. **Create Spec Quality Checklist**: Generate a checklist file at `FEATURE_DIR/checklists/requirements.md` using the checklist template structure with these validation items:
 
@@ -112,7 +200,6 @@ Given that feature description, do this:
       
       ## Requirement Completeness
       
-      - [ ] No [NEEDS CLARIFICATION] markers remain
       - [ ] Requirements are testable and unambiguous
       - [ ] Success criteria are measurable
       - [ ] Success criteria are technology-agnostic (no implementation details)
@@ -130,7 +217,7 @@ Given that feature description, do this:
       
       ## Notes
       
-      - Items marked incomplete require spec updates before `/speckit.clarify` or `/speckit.plan`
+      - Items marked incomplete require spec updates before proceeding to `/speckit.clarify` or `/speckit.plan`
       ```
 
    b. **Run Validation Check**: Review the spec against each checklist item:
@@ -139,52 +226,17 @@ Given that feature description, do this:
 
    c. **Handle Validation Results**:
 
-      - **If all items pass**: Mark checklist complete and proceed to step 6
+      - **If all items pass**: Mark checklist complete and proceed to step 9
 
-      - **If items fail (excluding [NEEDS CLARIFICATION])**:
+      - **If items fail**:
         1. List the failing items and specific issues
         2. Update the spec to address each issue
         3. Re-run validation until all items pass (max 3 iterations)
         4. If still failing after 3 iterations, document remaining issues in checklist notes and warn user
 
-      - **If [NEEDS CLARIFICATION] markers remain**:
-        1. Extract all [NEEDS CLARIFICATION: ...] markers from the spec
-        2. **LIMIT CHECK**: If more than 3 markers exist, keep only the 3 most critical (by scope/security/UX impact) and make informed guesses for the rest
-        3. For each clarification needed (max 3), present options to user in this format:
-
-           ```markdown
-           ## Question [N]: [Topic]
-           
-           **Context**: [Quote relevant spec section]
-           
-           **What we need to know**: [Specific question from NEEDS CLARIFICATION marker]
-           
-           **Suggested Answers**:
-           
-           | Option | Answer | Implications |
-           |--------|--------|--------------|
-           | A      | [First suggested answer] | [What this means for the feature] |
-           | B      | [Second suggested answer] | [What this means for the feature] |
-           | C      | [Third suggested answer] | [What this means for the feature] |
-           | Custom | Provide your own answer | [Explain how to provide custom input] |
-           
-           **Your choice**: _[Wait for user response]_
-           ```
-
-        4. **CRITICAL - Table Formatting**: Ensure markdown tables are properly formatted:
-           - Use consistent spacing with pipes aligned
-           - Each cell should have spaces around content: `| Content |` not `|Content|`
-           - Header separator must have at least 3 dashes: `|--------|`
-           - Test that the table renders correctly in markdown preview
-        5. Number questions sequentially (Q1, Q2, Q3 - max 3 total)
-        6. Present all questions together before waiting for responses
-        7. Wait for user to respond with their choices for all questions (e.g., "Q1: A, Q2: Custom - [details], Q3: B")
-        8. Update the spec by replacing each [NEEDS CLARIFICATION] marker with the user's selected or provided answer
-        9. Re-run validation after all clarifications are resolved
-
    d. **Update Checklist**: After each validation iteration, update the checklist file with current pass/fail status
 
-7. Report completion with branch name, spec file path, checklist results, and readiness for the next phase (`/speckit.clarify` or `/speckit.plan`).
+9. Report completion with branch name, spec file path, checklist results, number of questions asked, and readiness for the next phase (`/speckit.clarify` or `/speckit.plan`).
 
 **NOTE:** The script creates and checks out the new branch and initializes the spec file before writing.
 
@@ -205,28 +257,24 @@ Given that feature description, do this:
 
 ### For AI Generation
 
-When creating this spec from a user prompt:
+This command always asks 5-10 structured questions to build a comprehensive spec. Questions cover all mandatory spec sections to ensure completeness before writing the spec.
 
-1. **Make informed guesses**: Use context, industry standards, and common patterns to fill gaps
-2. **Document assumptions**: Record reasonable defaults in the Assumptions section
-3. **Limit clarifications**: Maximum 3 [NEEDS CLARIFICATION] markers - use only for critical decisions that:
-   - Significantly impact feature scope or user experience
-   - Have multiple reasonable interpretations with different implications
-   - Lack any reasonable default
-4. **Prioritize clarifications**: scope > security/privacy > user experience > technical details
-5. **Think like a tester**: Every vague requirement should fail the "testable and unambiguous" checklist item
-6. **Common areas needing clarification** (only if no reasonable default exists):
-   - Feature scope and boundaries (include/exclude specific use cases)
-   - User types and permissions (if multiple conflicting interpretations possible)
-   - Security/compliance requirements (when legally/financially significant)
+When creating this spec:
 
-**Examples of reasonable defaults** (don't ask about these):
+1. **Always ask questions**: This workflow is question-driven - do not generate the spec from assumptions alone
+2. **Ask 5-10 questions**: Generate questions covering the full taxonomy (scope, user goals, data model, success criteria, edge cases, non-functionals, etc.)
+3. **Present recommendations**: For each question, provide a recommended option with reasoning based on best practices
+4. **Collect all answers**: Wait for user responses to ALL questions before building the spec
+5. **Document assumptions**: When user accepts recommendations, document those assumptions in the spec
+6. **Think like a tester**: Every requirement must be independently testable
+7. **Build concrete specs**: NO [NEEDS CLARIFICATION] markers - questions were already asked upfront
 
-- Data retention: Industry-standard practices for the domain
-- Performance targets: Standard web/mobile app expectations unless specified
-- Error handling: User-friendly messages with appropriate fallbacks
-- Authentication method: Standard session-based or OAuth2 for web apps
-- Integration patterns: RESTful APIs unless specified otherwise
+**Question strategy**:
+
+- Adapt question count to feature complexity (simple features: 5 questions, complex: up to 10)
+- Prioritize questions by impact: functional scope → user value → data model → quality attributes → edge cases
+- Use recommended options to guide users toward best practices when appropriate
+- Accept user alternatives when they provide their own short answers (<=5 words for short-answer questions)
 
 ### Success Criteria Guidelines
 
